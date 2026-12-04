@@ -41,11 +41,10 @@ Caps the game at 30 FPS and turns down heavy graphics settings. Your own setting
 
 - Apple Silicon Mac (M1 or newer)
 - macOS 14 Sonoma or newer
-- About 2 GB for the app, plus the game itself (about 10 GB)
+- About 30 GB free: about 3 GB for the app, plus about 25 GB for the game. More free space helps, because Game Center needs extra room while it downloads.
 
 ## Known issues
 
-- **Mouse can stop turning in one direction in battle.** A trackpad works fine. A fix is being tested.
 - **In fullscreen, don't switch apps or swipe to another desktop.** If you Cmd+Tab away or swipe between Spaces, the game minimizes, the same as many other fullscreen Mac games, like Minecraft Java. Stay in the game while you play, or use windowed mode if you need to switch apps.
 
 ## What's in this repo
@@ -57,6 +56,7 @@ The DMG is under Releases. This repo holds the readable source of the parts I wr
 - `scripts/display-sync.sh`: matches the game's resolution to your screen.
 - `scripts/lowpower.py`: applies and restores the Low Power graphics settings.
 - `scripts/starter-preferences.xml`: default settings used on first run. No account data.
+- `fixer/Mouse Fix for v2.command`: adds the v2.1 mouse fix to an existing v2 app, so you keep your downloaded game.
 
 Build the launcher:
 
@@ -69,7 +69,7 @@ clang -O2 -arch arm64 -arch x86_64 -mmacosx-version-min=14.0 -o launcher launche
 Each release lists a SHA-256 checksum. Check it with:
 
 ```bash
-shasum -a 256 "World of Warplanes for Mac v2.dmg"
+shasum -a 256 "World of Warplanes for Mac v2.1.dmg"
 ```
 
 ## Credits
