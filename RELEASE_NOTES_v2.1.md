@@ -3,11 +3,19 @@
 **Download:** `World of Warplanes for Mac v2.1.dmg` (775 MB)
 **SHA-256:** `5951c5c93d2b525ccb712097feebe8bcdbadf06985e0ab6fafc09f29e266ce20`
 
-## What's new
+## What's new in v2.1
 
 - **Mouse fix.** The mouse no longer slows down or gets stuck while turning in battle. Very hard, fast flicks can still catch a little. If that bothers you, turn off **System Settings → Mouse → Pointer acceleration**.
 
-Everything else is the same as v2.
+## All features
+
+- **One app, with a menu:** Play, Game Center, and Settings. No Wine setup needed.
+- **Runs smoothly** through DXVK and Metal, with **macOS Game Mode** support.
+- **Automatic engine switching.** Game Center gets the engine it needs for installs and updates, and the app switches back to the game engine when it's done.
+- **Automatic Low Power** on battery at 50% or less (30 FPS cap and lighter graphics). You can also choose it under Settings.
+- **Resolution matched to your screen** on every launch.
+- **Built-in Game Center installer** with region choice (Asia, NA, EU).
+- **Safety checks:** it won't run from the DMG, it detects if the game is already running, and it cleans up after a crash.
 
 ## Already have v2? Use the Mouse Fix instead
 

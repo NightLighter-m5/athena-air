@@ -4,6 +4,17 @@ A ready-made Mac app for running **World of Warplanes** on Apple Silicon Macs. I
 
 > Unofficial fan project. Not made by, affiliated with, or endorsed by Wargaming. World of Warplanes is a trademark of Wargaming. The game itself is **not** included. You download it through Wargaming's own Game Center.
 
+## Features
+
+- **One app, one menu:** Play, Game Center and Settings. No Wine setup needed.
+- **Runs smoothly** through DXVK and Metal, with **macOS Game Mode** support.
+- **Mouse fix (v2.1):** the mouse doesn't slow down or get stuck while turning.
+- **Automatic engine switching** between the game and Game Center (installs and updates).
+- **Built-in Game Center installer** with region choice (Asia, NA, EU).
+- **Resolution matched to your screen** on every launch.
+- **Low Power mode:** 30 FPS cap and lighter graphics, automatic on battery at 50% or less.
+- **Safety checks:** won't run from the DMG, detects if the game is already running, and cleans up after a crash.
+
 ## Download
 
 Get the latest DMG from **[Releases](../../releases)**.
