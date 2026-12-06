@@ -8,7 +8,9 @@
 #        Game Center  switches to the Game Center engine (Wine 10 D3DMetal, needed to install,
 #                     download and unpack updates), opens Game Center (or installs it the first
 #                     time), and switches back by itself once everything from it has closed
-#        Settings…    Play in Low Power, wrapper settings, game folder
+#        Settings…    Play in Low Power, Power settings (a text file: FPS caps, Low Power
+#                     battery level and graphics),
+#                     wrapper settings, game folder
 #
 # Engines live inside the app: SharedSupport/wine is the active one, the other is parked in
 # SharedSupport/engines/game or SharedSupport/engines/gamecenter.
@@ -54,7 +56,24 @@ PREFS="$PREFDIR/preferences.xml"
 BACKUP="$PREFDIR/normal-graphics-backup.json"   # made and deleted automatically
 SESSION="$PREFDIR/low-power-session"
 GP="$(game_path)"; GAMEDIR="$DRIVE$(dirname "${GP:-$DEFAULT_GAME}")"
-CONF="$GAMEDIR/dxvk.conf"                       # exists only during a Low Power session
+CONF="$GAMEDIR/dxvk.conf"                       # FPS cap; rewritten on every Play
+
+# --- Power settings: a text file the player edits (Settings… > Power settings) ---------
+PSDIR="$HOME/Library/Application Support/World of Warplanes for Mac"
+PSFILE="$PSDIR/Power settings.txt"
+ensure_ps() { [ -f "$PSFILE" ] || { mkdir -p "$PSDIR"; cp "$HERE/power-settings-default.txt" "$PSFILE"; log "power settings file created"; }; }
+ps_get() {   # ps_get key default min max  -> whole number from the file, or the default
+  local v; v="$(sed -n "s/^[[:space:]]*$1[[:space:]]*=[[:space:]]*\([0-9][0-9]*\).*/\1/p" "$PSFILE" 2>/dev/null | tail -1)"
+  if [ -n "$v" ] && [ "$v" -ge "$3" ] && [ "$v" -le "$4" ]; then echo "$v"; else echo "$2"; fi
+}
+load_ps() {
+  ensure_ps
+  NORMAL_FPS="$(ps_get normal_fps_cap 0 0 1000)"
+  LP_FPS="$(ps_get low_power_fps_cap 30 0 1000)"
+  LP_AUTO="$(ps_get low_power_auto_battery 50 0 100)"
+}
+lp_summary() { [ "$LP_FPS" -gt 0 ] && echo "$LP_FPS FPS, lower graphics" || echo "lower graphics"; }
+load_ps
 
 # --- engine switching ----------------------------------------------------------------
 current_mode() { grep -qi 'sikarugir 10' "$ENGINE/version" 2>/dev/null && echo gamecenter || echo game; }
@@ -173,8 +192,8 @@ start_low_power() {
   [ -f "$PREFS" ] && [ -d "$GAMEDIR" ] || return
   local id="$$-$(date +%s)"
   printf '%s' "$id" > "$SESSION"
-  printf 'd3d9.maxFrameRate = 30\r\n' > "$CONF"
-  /usr/bin/python3 -I "$HERE/lowpower.py" apply "$PREFS" "$BACKUP"
+  if [ "$LP_FPS" -gt 0 ]; then printf 'd3d9.maxFrameRate = %s\r\n' "$LP_FPS" > "$CONF"; else rm -f "$CONF"; fi
+  /usr/bin/python3 -I "$HERE/lowpower.py" apply "$PREFS" "$BACKUP" "$PSFILE"
   nohup /bin/bash -c '
     id="$0"; conf="$1"; prefs="$2"; backup="$3"; session="$4"; py="$5"
     for i in $(seq 1 90); do pgrep -f "WorldOfWarplanes\.exe" >/dev/null && break; sleep 2; done
@@ -229,12 +248,18 @@ play() {    # play [low]
   if [ -z "$low" ]; then
     local batt pct; batt="$(pmset -g batt 2>/dev/null)"
     pct=$(printf '%s' "$batt" | grep -Eo '[0-9]+%' | head -1 | tr -d '%')
-    if printf '%s' "$batt" | grep -q "Battery Power" && [ -n "$pct" ] && [ "$pct" -le 50 ]; then
+    if [ "$LP_AUTO" -gt 0 ] && printf '%s' "$batt" | grep -q "Battery Power" && [ -n "$pct" ] && [ "$pct" -le "$LP_AUTO" ]; then
       low=low
-      /usr/bin/osascript -e "display notification \"Battery at ${pct}%: 30 FPS and lower graphics for this launch.\" with title \"World of Warplanes: Low Power mode\"" >/dev/null 2>&1
+      /usr/bin/osascript -e "display notification \"Battery at ${pct}%: $(lp_summary) for this launch.\" with title \"World of Warplanes: Low Power mode\"" >/dev/null 2>&1
     fi
   fi
-  [ "$low" = low ] && start_low_power
+  if [ "$low" = low ]; then
+    start_low_power
+  elif [ "$NORMAL_FPS" -gt 0 ] && [ -d "$GAMEDIR" ]; then
+    printf 'd3d9.maxFrameRate = %s\r\n' "$NORMAL_FPS" > "$CONF"
+  else
+    rm -f "$CONF"
+  fi
   log "play ${low:-normal}"
   exit 0
 }
@@ -258,9 +283,10 @@ while true; do
     "Game Center") game_center ;;
     "Settings…")
       s=$(/usr/bin/osascript -e 'tell current application to activate' \
-        -e 'choose from list {"Play in Low Power mode (30 FPS, lower graphics)", "Wrapper settings (Sikarugir Configure)", "Open the game folder"} with title "World of Warplanes" with prompt "Settings" OK button name "Open" cancel button name "Back"' 2>/dev/null)
+        -e "choose from list {\"Play in Low Power mode ($(lp_summary))\", \"Power settings (FPS caps, Low Power)…\", \"Wrapper settings (Sikarugir Configure)\", \"Open the game folder\"} with title \"$TITLE\" with prompt \"Settings\" OK button name \"Open\" cancel button name \"Back\"" 2>/dev/null)
       case "$s" in
         Play\ in\ Low*) play low ;;
+        Power\ settings*) ensure_ps; open -e "$PSFILE"; exit 10 ;;
         Wrapper*) open "$APP/Contents/Configure.app"; exit 10 ;;
         Open\ the*) if [ -d "$GAMEDIR" ]; then open "$GAMEDIR"; else open "$DRIVE"; fi; exit 10 ;;
         *) continue ;;

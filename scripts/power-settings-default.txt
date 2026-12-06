@@ -1,0 +1,37 @@
+World of Warplanes for Mac: power settings
+==========================================
+Change the numbers after the = signs, then save (Cmd+S) and close this file.
+Changes apply the next time you press Play. Notes after # are ignored.
+If something goes wrong, delete this file and the app makes a fresh one.
+
+
+--- FPS cap when playing normally -------------------------------------------
+# 0 = no cap. 60 matches a 60 Hz screen and saves heat and battery.
+normal_fps_cap = 0
+
+
+--- Low Power mode ----------------------------------------------------------
+# FPS cap in Low Power mode (0 = no cap).
+low_power_fps_cap = 30
+
+# Turn Low Power on automatically when on battery at this % or less.
+# 0 = never automatic, 100 = whenever on battery.
+low_power_auto_battery = 50
+
+
+--- Low Power graphics ------------------------------------------------------
+# 0 = highest quality, bigger number = lower quality.
+# Write "keep" to leave that setting as you have it in the game.
+# Low Power never RAISES a setting: if yours is already lower, it stays.
+# Your own settings come back after the game closes.
+
+render_quality = 1        # 0 high, 1 medium, 2 low
+shadows = 4               # 0 highest ... 3 lowest, 4 off
+foliage = 4               # trees and grass: 0 highest ... 4 lowest
+clouds = 2                # 0 high, 1 medium, 2 low
+water = 3                 # 0 highest ... 3 lowest
+post_effects = 4          # 0 highest ... 4 lowest
+particles = 1             # smoke, explosions: 0 high, 1 low
+motion_blur = 3           # 0 highest ... 3 off
+draw_distance = 2         # 0 farthest ... 3 shortest
+detail_level = 2          # models far away: 0 highest ... 2 lowest

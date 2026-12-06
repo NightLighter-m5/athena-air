@@ -8,11 +8,12 @@ A ready-made Mac app for running **World of Warplanes** on Apple Silicon Macs. I
 
 - **One app, one menu:** Play, Game Center and Settings. No Wine setup needed.
 - **Runs smoothly** through DXVK and Metal, with **macOS Game Mode** support.
-- **Mouse fix (v2.1):** the mouse doesn't slow down or get stuck while turning.
+- **Mouse fix:** the mouse doesn't slow down or get stuck while turning.
+- **Power settings:** FPS cap (60 for a 60 Hz screen) and Low Power options in one easy text file.
 - **Automatic engine switching** between the game and Game Center (installs and updates).
 - **Built-in Game Center installer** with region choice (Asia, NA, EU).
 - **Resolution matched to your screen** on every launch.
-- **Low Power mode:** 30 FPS cap and lighter graphics, automatic on battery at 50% or less.
+- **Low Power mode:** 30 FPS cap and lighter graphics by default, automatic on battery at 50% or less. All adjustable.
 - **Safety checks:** won't run from the DMG, detects if the game is already running, and cleans up after a crash.
 
 ## Download
@@ -33,7 +34,7 @@ Get the latest DMG from **[Releases](../../releases)**.
 |---|---|
 | **Play** | Starts the game on the game engine. Resolution is matched to your screen. On battery at 50% or less, it starts in Low Power automatically. |
 | **Game Center** | Switches to the Game Center engine and opens Game Center, which handles installs and updates. When everything has closed, it switches back to the game engine by itself. |
-| **Settings…** | Play in Low Power, Wrapper settings, Open the game folder. |
+| **Settings…** | Play in Low Power, Power settings, Wrapper settings, Open the game folder. |
 
 ## Why two engines?
 
@@ -44,9 +45,16 @@ No single Wine build handles both well:
 
 The launcher swaps them automatically, so you never have to pick one.
 
-## Low Power
+## Power settings
 
-Caps the game at 30 FPS and turns down heavy graphics settings. Your own settings are put back after the game closes.
+**Settings… → Power settings** opens a text file with notes next to every line. Change the numbers, save, and they apply the next time you press Play:
+
+- **normal_fps_cap:** FPS cap for normal play (0 = off; 60 suits a 60 Hz screen).
+- **low_power_fps_cap:** FPS cap in Low Power mode (default 30).
+- **low_power_auto_battery:** turn Low Power on automatically on battery at this % or less (default 50; 0 = never).
+- **Low Power graphics:** one line per setting (render quality, shadows, foliage, clouds, water, post-effects, particles, motion blur, draw distance, detail level). 0 = highest quality, bigger = lower, or `keep`. Low Power only ever lowers a setting, and your own settings come back after the game closes.
+
+The file lives in `~/Library/Application Support/World of Warplanes for Mac/`. Delete it to get the defaults back.
 
 ## Requirements
 
@@ -66,8 +74,9 @@ The DMG is under Releases. This repo holds the readable source of the parts I wr
 - `scripts/prelaunch.sh`: the menu, engine switching, Game Center install, and Low Power on battery.
 - `scripts/display-sync.sh`: matches the game's resolution to your screen.
 - `scripts/lowpower.py`: applies and restores the Low Power graphics settings.
+- `scripts/power-settings-default.txt`: the Power settings file new players start with.
 - `scripts/starter-preferences.xml`: default settings used on first run. No account data.
-- `fixer/Mouse Fix for v2.command`: adds the v2.1 mouse fix to an existing v2 app, so you keep your downloaded game.
+- `updater/Update to v2.2.command`: updates an installed v2 or v2.1 app to v2.2 (mouse fix and new menu scripts), so you keep your downloaded game.
 
 Build the launcher:
 
@@ -80,7 +89,7 @@ clang -O2 -arch arm64 -arch x86_64 -mmacosx-version-min=14.0 -o launcher launche
 Each release lists a SHA-256 checksum. Check it with:
 
 ```bash
-shasum -a 256 "World of Warplanes for Mac v2.1.dmg"
+shasum -a 256 "World of Warplanes for Mac v2.2.dmg"
 ```
 
 ## Credits
