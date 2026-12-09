@@ -3,7 +3,8 @@
 # which then starts Sikarugir). Exit code 10 = don't start anything.
 #
 # Menu (list with Go / Cancel):
-#        Play         game engine (CrossOver 23.7 + DXVK), resolution matched to the screen,
+#        Play         game engine (CrossOver 23.7 + d9mt: Direct3D 9 straight to Metal),
+#                     resolution matched to the screen,
 #                     Low Power automatic on battery at 50% or less
 #        Game Center  switches to the Game Center engine (Wine 10 D3DMetal, needed to install,
 #                     download and unpack updates), opens Game Center (or installs it the first
@@ -174,6 +175,11 @@ ensure_vulkan() {   # DXVK needs to find MoltenVK; the wrapper doesn't point to 
   printf '{\n    "file_format_version" : "1.0.0",\n    "ICD": {\n        "library_path": "%s",\n        "api_version" : "1.4.0",\n        "is_portability_driver" : false\n    }\n}\n' "$lib" > "$icd"
   log "vulkan icd written -> $lib"
 }
+ensure_d9mt() {   # d9mt (Direct3D 9 -> Metal) lives next to the game exe; Game Center updates may remove it
+  local src="$HERE/d9mt/d3d9.dll"
+  [ -f "$src" ] && [ -d "$GAMEDIR" ] || return
+  cmp -s "$src" "$GAMEDIR/d3d9.dll" || { cp "$src" "$GAMEDIR/d3d9.dll" && log "d9mt d3d9.dll installed"; }
+}
 prepare_prefs() {   # first launch: start from safe settings (graphics autodetect crashes under Wine)
   if [ ! -f "$PREFS" ] && [ -f "$HERE/starter-preferences.xml" ]; then
     mkdir -p "$PREFDIR"; cp "$HERE/starter-preferences.xml" "$PREFS"; log "starter preferences installed"
@@ -242,6 +248,7 @@ play() {    # play [low]
   fi
   use_mode game
   ensure_vulkan
+  ensure_d9mt
   prepare_prefs
   /bin/bash "$HERE/display-sync.sh" "$PREFS"
   local low="$1"

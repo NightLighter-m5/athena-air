@@ -7,7 +7,7 @@ A ready-made Mac app for running **World of Warplanes** on Apple Silicon Macs. I
 ## Features
 
 - **One app, one menu:** Play, Game Center and Settings. No Wine setup needed.
-- **Runs smoothly** through DXVK and Metal, with **macOS Game Mode** support.
+- **High FPS with d9mt:** Direct3D 9 goes straight to Metal (about 80 FPS on a MacBook Air M5 in Test Flight), with **macOS Game Mode** support.
 - **Mouse fix:** the mouse doesn't slow down or get stuck while turning.
 - **Power settings:** FPS cap (60 for a 60 Hz screen) and Low Power options in one easy text file.
 - **Automatic engine switching** between the game and Game Center (installs and updates).
@@ -40,7 +40,7 @@ Get the latest DMG from **[Releases](../../releases)**.
 
 No single Wine build handles both well:
 
-- **Game engine:** CrossOver 23.7.1 Wine with DXVK 2.3 (Direct3D 9 → Vulkan → Metal via MoltenVK). Runs the game smoothly.
+- **Game engine:** CrossOver 23.7.1 Wine with [d9mt](https://github.com/jdrly/d9mt) (Direct3D 9 → Metal, in one step). Runs the game fast.
 - **Game Center engine:** Sikarugir Wine 10 with D3DMetal. Game Center's installer and updater need it.
 
 The launcher swaps them automatically, so you never have to pick one.
@@ -76,7 +76,7 @@ The DMG is under Releases. This repo holds the readable source of the parts I wr
 - `scripts/lowpower.py`: applies and restores the Low Power graphics settings.
 - `scripts/power-settings-default.txt`: the Power settings file new players start with.
 - `scripts/starter-preferences.xml`: default settings used on first run. No account data.
-- `updater/Update to v2.2.command`: updates an installed v2 or v2.1 app to v2.2 (mouse fix and new menu scripts), so you keep your downloaded game.
+- `updater/Update to v3.command`: updates an installed v2, v2.1 or v2.2 app to v3 (d9mt, mouse fix and new menu scripts), so you keep your downloaded game.
 
 Build the launcher:
 
@@ -89,14 +89,15 @@ clang -O2 -arch arm64 -arch x86_64 -mmacosx-version-min=14.0 -o launcher launche
 Each release lists a SHA-256 checksum. Check it with:
 
 ```bash
-shasum -a 256 "World of Warplanes for Mac v2.2.dmg"
+shasum -a 256 "World of Warplanes for Mac v3.dmg"
 ```
 
 ## Credits
 
 - [Sikarugir](https://github.com/Sikarugir-App/Sikarugir) wrapper
 - Wine / CrossOver Wine (LGPL)
-- [DXVK](https://github.com/doitsujin/dxvk) and [MoltenVK](https://github.com/KhronosGroup/MoltenVK)
+- [d9mt](https://github.com/jdrly/d9mt) by jdrly (fork of neo773/d9mt-v2): zlib license; its winemetal bridge is LGPL-2.1-or-later. License texts and source info ship inside the app in `Contents/Resources/Athena/d9mt/`.
+- [DXVK](https://github.com/doitsujin/dxvk) and [MoltenVK](https://github.com/KhronosGroup/MoltenVK) (d9mt is built on DXVK's Direct3D 9 code)
 - D3DMetal (Apple Game Porting Toolkit)
 
 ## Problems?

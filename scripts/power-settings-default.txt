@@ -24,14 +24,17 @@ low_power_auto_battery = 50
 # Write "keep" to leave that setting as you have it in the game.
 # Low Power never RAISES a setting: if yours is already lower, it stays.
 # Your own settings come back after the game closes.
+#
+# What each setting mostly loads:  C = CPU   G = GPU   R = memory (RAM)
+# On this Mac the CPU is usually the limit, so the C settings help FPS the most.
 
-render_quality = 1        # 0 high, 1 medium, 2 low
-shadows = 4               # 0 highest ... 3 lowest, 4 off
-foliage = 4               # trees and grass: 0 highest ... 4 lowest
-clouds = 2                # 0 high, 1 medium, 2 low
-water = 3                 # 0 highest ... 3 lowest
-post_effects = 4          # 0 highest ... 4 lowest
-particles = 1             # smoke, explosions: 0 high, 1 low
-motion_blur = 3           # 0 highest ... 3 off
-draw_distance = 2         # 0 farthest ... 3 shortest
-detail_level = 2          # models far away: 0 highest ... 2 lowest
+render_quality = 1        # [G]    0 high, 1 medium, 2 low
+shadows = 4               # [C G]  0 highest ... 3 lowest, 4 off
+foliage = 4               # [C G]  trees and grass: 0 highest ... 4 lowest
+clouds = 2                # [G]    0 high, 1 medium, 2 low
+water = 3                 # [C G]  reflections: 0 highest ... 3 lowest
+post_effects = 4          # [G]    0 highest ... 4 lowest
+particles = 1             # [C G]  smoke, explosions: 0 high, 1 low
+motion_blur = 3           # [G]    0 highest ... 3 off
+draw_distance = 2         # [C G R] 0 farthest ... 3 shortest
+detail_level = 2          # [G R]  models far away: 0 highest ... 2 lowest
